@@ -47,7 +47,7 @@ typedef struct thing_pool {
 
 thing_ref nil_thing_ref(void) { return (thing_ref){ 0, 0 }; }
 
-thing_pool *pool_init(uint32_t MaxThings) {
+thing_pool *create_pool(uint32_t MaxThings) {
     if (MaxThings < 2) MaxThings = 2; // slot 0 is reserved as nil
 
     const size_t Cap = (size_t)MaxThings;
@@ -149,7 +149,7 @@ void pool_tick(thing_pool *Pool, float Dt) {
 
 
 static void simple_test(void) {
-    thing_pool *Pool = pool_init(1024);
+    thing_pool *Pool = create_pool(1024);
     ASSERT(Pool != NULL);
     ASSERT(Pool->LiveCount == 0);
     ASSERT(Pool->HighWaterMark == 1);
@@ -198,7 +198,7 @@ static void simple_test(void) {
 
 static void scrutiny(void) {
     // clamp to one nil and one single usable slot
-    thing_pool *Tiny = pool_init(0);
+    thing_pool *Tiny = create_pool(0);
     ASSERT(Tiny != NULL);
     ASSERT(Tiny->Capacity == 2);
 
@@ -225,7 +225,7 @@ static void scrutiny(void) {
     // end tiny test
 
     // less tiny start
-    thing_pool *Pool = pool_init(4); // 1, 2, 3 usable
+    thing_pool *Pool = create_pool(4); // 1, 2, 3 usable
     thing_ref R1 = pool_spawn(Pool);
     thing_ref R2 = pool_spawn(Pool);
     thing_ref R3 = pool_spawn(Pool);
@@ -240,7 +240,7 @@ static void scrutiny(void) {
     // end less tiny
 
     // full pool start
-    thing_pool *FullPool = pool_init(4); // slots 1, 2, 3 available
+    thing_pool *FullPool = create_pool(4); // slots 1, 2, 3 available
     const int test_refst_num = 10;
     thing_ref TEST_REFS[test_refst_num];
     for (int i = 0; i < test_refst_num; i++) {
@@ -268,7 +268,7 @@ static void scrutiny(void) {
 
 
 static void example(void) {
-    thing_pool *Pool = pool_init(1024);
+    thing_pool *Pool = create_pool(1024);
     
     thing_ref A = pool_spawn(Pool);
     thing_ref B = pool_spawn(Pool);
